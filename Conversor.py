@@ -188,27 +188,21 @@ class ConversorMultimidia(QWidget):
         aba.setLayout(layout)
 
     def baixar_video(self):
-        url = self.input_link.text().strip()
-        if not url:
-            QMessageBox.warning(self, "Atenção", "Cole um link do YouTube primeiro!")
-            return
+        if getattr(sys, 'frozen', False):
+            # Se for o .exe compilado
+            pasta_base = os.path.dirname(sys.executable)
+        else:
+            # Se for o script .py
+            pasta_base = os.path.dirname(os.path.abspath(__file__))
 
-        # Pega o TEXTO que está escrito na caixa, e não o número (index)
-        formato_texto = self.combo_formato_yt.currentText()
-        
-        self.lbl_status_yt.setText("Baixando... Aguarde!")
-        self.lbl_status_yt.setStyleSheet("color: blue;")
-        QApplication.processEvents()
-
-        caminho_saida = os.path.join(self.pasta_destino, '%(title)s.%(ext)s')
-
-        # Configurações base funcionais contra erros 403 e playlists
         ydl_opts = {
             'outtmpl': caminho_saida,
             'noplaylist': True,
             'quiet': True,
             'nocheckcertificate': True,
             'extractor_args': {'youtube': ['player_client=android,ios,web']},
+            # Força a procurar o ffmpeg na mesma pasta do .exe instalado
+            'ffmpeg_location': pasta_base, 
         }
 
         # Lógica dinâmica: verifica se a palavra do formato está no texto selecionado
