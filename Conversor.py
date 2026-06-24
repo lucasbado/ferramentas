@@ -188,11 +188,24 @@ class ConversorMultimidia(QWidget):
         aba.setLayout(layout)
 
     def baixar_video(self):
+        # 1. Capturar o que o usuário digitou na tela (Isso estava faltando!)
+        url = self.input_link.text().strip()
+        formato_texto = self.combo_formato_yt.currentText()
+        caminho_saida = os.path.join(self.pasta_destino, '%(title)s.%(ext)s')
+
+        if not url:
+            QMessageBox.warning(self, "Atenção", "Cole o link do YouTube primeiro!")
+            return
+
+        # Atualiza a interface avisando que começou
+        self.lbl_status_yt.setText("Baixando... Aguarde!")
+        self.lbl_status_yt.setStyleSheet("color: blue;")
+        QApplication.processEvents() # Força a tela a atualizar antes do download travar o app
+
+        # 2. Descobrir onde o executável ou script está rodando
         if getattr(sys, 'frozen', False):
-            # Se for o .exe compilado
             pasta_base = os.path.dirname(sys.executable)
         else:
-            # Se for o script .py
             pasta_base = os.path.dirname(os.path.abspath(__file__))
 
         ydl_opts = {
@@ -201,17 +214,15 @@ class ConversorMultimidia(QWidget):
             'quiet': True,
             'nocheckcertificate': True,
             'extractor_args': {'youtube': ['player_client=android,ios,web']},
-            # Força a procurar o ffmpeg na mesma pasta do .exe instalado
             'ffmpeg_location': pasta_base, 
         }
 
-        # Lógica dinâmica: verifica se a palavra do formato está no texto selecionado
+        # 3. Lógica dinâmica de formato
         if "MP4" in formato_texto:
             ydl_opts['format'] = 'best[ext=mp4]/best'
         else:
             ydl_opts['format'] = 'bestaudio/best'
             
-            # Escolhe o codec certo para mandar pro FFmpeg
             codec_destino = 'mp3'
             if "M4A" in formato_texto:
                 codec_destino = 'm4a'
@@ -225,12 +236,12 @@ class ConversorMultimidia(QWidget):
                 'preferredcodec': codec_destino,
             }
             
-            # Mantém os 320kbps de qualidade apenas se for MP3
             if codec_destino == 'mp3':
                 postprocessor['preferredquality'] = '320'
                 
             ydl_opts['postprocessors'] = [postprocessor]
 
+        # 4. Executar o download
         try:
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([url])
