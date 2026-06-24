@@ -1,0 +1,22 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# C extensions
+*.so
+
+# Distribution / packaging
+build/
+*.egg-info/
+*.egg
+
+# PyInstaller
+#  Usually these are included in build/ and dist/ but adding them is a good practice
+*.spec
+
+# Virtual Environments
+venv/
+.venv/
+env/
